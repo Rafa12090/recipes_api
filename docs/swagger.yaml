@@ -1,0 +1,370 @@
+basePath: /api/v1
+definitions:
+  models.CreateRecipeRequest:
+    properties:
+      categories:
+        example:
+        - italian
+        - pasta
+        - main course
+        items:
+          type: string
+        type: array
+      description:
+        example: Classic Italian pasta dish
+        type: string
+      ingredients:
+        example:
+        - pasta
+        - eggs
+        - cheese
+        - pancetta
+        items:
+          type: string
+        type: array
+      title:
+        example: Pasta Carbonara
+        type: string
+    required:
+    - categories
+    - description
+    - ingredients
+    - title
+    type: object
+  models.Recipe:
+    properties:
+      categories:
+        example:
+        - italian
+        - pasta
+        - main course
+        items:
+          type: string
+        type: array
+      created_at:
+        type: string
+      description:
+        example: Classic Italian pasta dish with eggs, cheese, and pancetta
+        type: string
+      id:
+        example: 1
+        type: integer
+      ingredients:
+        example:
+        - pasta
+        - eggs
+        - cheese
+        - pancetta
+        items:
+          type: string
+        type: array
+      title:
+        example: Pasta Carbonara
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.UpdateRecipeRequest:
+    properties:
+      categories:
+        example:
+        - italian
+        - pasta
+        - main course
+        - classic
+        items:
+          type: string
+        type: array
+      description:
+        example: Updated classic Italian pasta dish
+        type: string
+      ingredients:
+        example:
+        - pasta
+        - eggs
+        - cheese
+        - pancetta
+        - black pepper
+        items:
+          type: string
+        type: array
+      title:
+        example: Updated Pasta Carbonara
+        type: string
+    type: object
+  utils.Response:
+    properties:
+      data: {}
+      message:
+        example: Operation completed successfully
+        type: string
+      meta: {}
+      success:
+        example: true
+        type: boolean
+    type: object
+host: localhost:3000
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a sample recipes API server with API key authentication.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Recipes API
+  version: "1.0"
+paths:
+  /health:
+    get:
+      consumes:
+      - application/json
+      description: Get the health status of the API
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Health check successful
+          schema:
+            $ref: '#/definitions/utils.Response'
+      summary: Health check endpoint
+      tags:
+      - health
+  /recipes:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all recipes
+      parameters:
+      - description: API Key for authentication
+        in: query
+        name: apikey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Recipes retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Recipe'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized - API key required
+          schema:
+            $ref: '#/definitions/utils.Response'
+      security:
+      - ApiKeyAuth: []
+        ApiKeyHeader: []
+        BearerAuth: []
+      summary: Get all recipes
+      tags:
+      - recipes
+    post:
+      consumes:
+      - application/json
+      description: Create a new recipe with the provided information
+      parameters:
+      - description: Recipe data
+        in: body
+        name: recipe
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateRecipeRequest'
+      - description: API Key for authentication
+        in: query
+        name: apikey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Recipe created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Recipe'
+              type: object
+        "400":
+          description: Invalid request body or missing required fields
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "401":
+          description: Unauthorized - API key required
+          schema:
+            $ref: '#/definitions/utils.Response'
+      security:
+      - ApiKeyAuth: []
+        ApiKeyHeader: []
+        BearerAuth: []
+      summary: Create a new recipe
+      tags:
+      - recipes
+  /recipes/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a recipe by ID
+      parameters:
+      - description: Recipe ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: API Key for authentication
+        in: query
+        name: apikey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Recipe deleted successfully
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "400":
+          description: Invalid recipe ID
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "401":
+          description: Unauthorized - API key required
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "404":
+          description: Recipe not found
+          schema:
+            $ref: '#/definitions/utils.Response'
+      security:
+      - ApiKeyAuth: []
+        ApiKeyHeader: []
+        BearerAuth: []
+      summary: Delete a recipe
+      tags:
+      - recipes
+    get:
+      consumes:
+      - application/json
+      description: Get a single recipe by its ID
+      parameters:
+      - description: Recipe ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: API Key for authentication
+        in: query
+        name: apikey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Recipe retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Recipe'
+              type: object
+        "400":
+          description: Invalid recipe ID
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "401":
+          description: Unauthorized - API key required
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "404":
+          description: Recipe not found
+          schema:
+            $ref: '#/definitions/utils.Response'
+      security:
+      - ApiKeyAuth: []
+        ApiKeyHeader: []
+        BearerAuth: []
+      summary: Get recipe by ID
+      tags:
+      - recipes
+    put:
+      consumes:
+      - application/json
+      description: Update an existing recipe by ID
+      parameters:
+      - description: Recipe ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated recipe data
+        in: body
+        name: recipe
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateRecipeRequest'
+      - description: API Key for authentication
+        in: query
+        name: apikey
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Recipe updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Recipe'
+              type: object
+        "400":
+          description: Invalid recipe ID or request body
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "401":
+          description: Unauthorized - API key required
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "404":
+          description: Recipe not found
+          schema:
+            $ref: '#/definitions/utils.Response'
+      security:
+      - ApiKeyAuth: []
+        ApiKeyHeader: []
+        BearerAuth: []
+      summary: Update a recipe
+      tags:
+      - recipes
+securityDefinitions:
+  ApiKeyAuth:
+    description: API key authentication via query parameter
+    in: query
+    name: apikey
+    type: apiKey
+  ApiKeyHeader:
+    description: API key authentication via header
+    in: header
+    name: X-API-Key
+    type: apiKey
+  BearerAuth:
+    description: API key authentication via Authorization header (use 'Bearer {key}')
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
